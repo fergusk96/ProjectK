@@ -1,0 +1,7 @@
+build/
+.gradle/
+.micronaut/
+.idea/
+*.iml
+.env
+.env.*

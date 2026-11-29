@@ -1,0 +1,49 @@
+# Local development stack. Usually started with `make` (see Makefile), which:
+#   1. runs `supabase start` (Supabase via the Supabase CLI)
+#   2. writes the local Supabase keys to .env.supabase
+#   3. runs `docker compose --env-file .env.supabase [--env-file .env] up --build -d`
+#
+# Backend:  http://localhost:8080/hello
+# Grafana:  http://localhost:3000  (traces in Explore -> Tempo)
+# Supabase Studio: http://localhost:54323
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    # Values come from .env (copy .env.example). Defaults below let the
+    # stack start without a .env for the non-secret settings.
+    environment:
+      OTEL_SERVICE_NAME: projectk-backend
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://lgtm:4318}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      # Local Supabase started by `supabase start` on the host.
+      SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://host.docker.internal:54322/postgres}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-postgres}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:-postgres}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+    extra_hosts:
+      # Makes host.docker.internal work on Linux and Colima too.
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - lgtm
+
+  # Grafana + Tempo (traces) + Loki (logs) + Prometheus (metrics) + an
+  # OpenTelemetry collector, all in one container. Local use only.
+  lgtm:
+    image: grafana/otel-lgtm:0.41.0
+    ports:
+      - "3000:3000" # Grafana UI
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    volumes:
+      - lgtm-data:/data
+
+volumes:
+  lgtm-data:
