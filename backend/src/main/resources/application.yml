@@ -1,6 +1,16 @@
 micronaut:
   application:
     name: backend
+  # JVM, HTTP and system metrics via Micrometer (memory, GC, threads, classes,
+  # CPU). Export over OTLP is off by default and turned on per environment
+  # (see compose.yaml). Micrometer reads OTEL_EXPORTER_OTLP_ENDPOINT,
+  # OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES from the environment.
+  metrics:
+    enabled: true
+    export:
+      otlp:
+        enabled: false
+        step: 30s
 
 # OpenTelemetry tracing. Export is off by default so local runs and tests
 # don't try to reach a collector. Turn it on per environment with:

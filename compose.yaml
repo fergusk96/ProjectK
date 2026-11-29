@@ -21,6 +21,11 @@ services:
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://lgtm:4318}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      # service.instance.id becomes the "instance" label used by Grafana dashboards.
+      OTEL_RESOURCE_ATTRIBUTES: service.instance.id=backend-local
+      # Export JVM/HTTP metrics (Micrometer -> OTLP) every 10s locally.
+      MICRONAUT_METRICS_EXPORT_OTLP_ENABLED: "true"
+      MICRONAUT_METRICS_EXPORT_OTLP_STEP: 10s
       # Local Supabase started by `supabase start` on the host.
       SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
       SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://host.docker.internal:54322/postgres}
@@ -40,8 +45,12 @@ services:
     image: grafana/otel-lgtm:0.41.0
     ports:
       - "3000:3000" # Grafana UI
-      - "4317:4317" # OTLP gRPC
-      - "4318:4318" # OTLP HTTP
+      # OTLP for apps running outside Docker (e.g. the backend from your IDE:
+      # OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:14318). Non-standard host
+      # ports avoid clashing with another local collector or agent on 4317/4318.
+      # Containers in this file use lgtm:4318 directly.
+      - "14317:4317" # OTLP gRPC
+      - "14318:4318" # OTLP HTTP
     volumes:
       - lgtm-data:/data
 

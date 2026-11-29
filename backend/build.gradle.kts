@@ -17,6 +17,8 @@ dependencies {
     annotationProcessor("io.micronaut:micronaut-http-validation")
     annotationProcessor("io.micronaut.serde:micronaut-serde-processor")
     implementation("io.micronaut:micronaut-management")
+    implementation("io.micronaut.micrometer:micronaut-micrometer-core")
+    implementation("io.micronaut.micrometer:micronaut-micrometer-registry-otlp")
     implementation("io.micronaut.serde:micronaut-serde-jackson")
     implementation("io.micronaut.tracing:micronaut-tracing-opentelemetry-http")
     implementation("io.opentelemetry:opentelemetry-exporter-otlp")
@@ -74,10 +76,8 @@ micronaut {
 
 }
 
-tasks.named<io.micronaut.gradle.docker.MicronautDockerfile>("dockerfile") {
-
-    baseImage = "eclipse-temurin:25-jre"
-}
+// The container image is built from backend/Dockerfile (see compose.yaml),
+// so the Micronaut plugin's generated-Dockerfile settings are not used.
 
 
 
