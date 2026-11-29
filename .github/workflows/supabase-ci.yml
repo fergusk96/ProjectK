@@ -1,0 +1,31 @@
+name: Supabase CI
+
+# Check that every migration applies cleanly to a fresh local Supabase
+# before it can be merged.
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-*.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0 # keep in sync with your local CLI
+
+      # Starts a throwaway local stack in Docker and applies all migrations
+      # in supabase/migrations. Fails the job if any migration errors.
+      - name: Start local Supabase and apply migrations
+        run: supabase start
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup
