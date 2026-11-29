@@ -7,6 +7,11 @@
 .DEFAULT_GOAL := up
 .PHONY: help up down restart env logs ps test check-docker
 
+# Use the machine's native architecture for every image. A global
+# DOCKER_DEFAULT_PLATFORM=linux/amd64 (e.g. in ~/.zshrc) forces emulated Intel
+# images on Apple Silicon, which crashes Supabase's Realtime service.
+unexport DOCKER_DEFAULT_PLATFORM
+
 SUPABASE_ENV := .env.supabase
 # Generated Supabase keys first, then your own .env (if any) so it can override them.
 ENV_FILES := --env-file $(SUPABASE_ENV) $(if $(wildcard .env),--env-file .env)
