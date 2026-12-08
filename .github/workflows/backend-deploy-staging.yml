@@ -112,4 +112,5 @@ jobs:
             --cpu=1
 
       - name: Print deployed URL
-        run: echo "Staging backend URL: ${{ steps.deploy.outputs.url }}"
+        run: |
+          echo "Staging backend URL: ${{ steps.deploy.outputs.url }}"
