@@ -1,6 +1,8 @@
 micronaut:
   application:
     name: backend
+  server:
+    port: ${PORT:8080}
   # JVM, HTTP and system metrics via Micrometer (memory, GC, threads, classes,
   # CPU). Export over OTLP is off by default and turned on per environment
   # (see compose.yaml). Micrometer reads OTEL_EXPORTER_OTLP_ENDPOINT,
