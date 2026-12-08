@@ -106,6 +106,7 @@ jobs:
           env_vars_file: .env.cloudrun
           flags: |
             --allow-unauthenticated
+            --service-account=projectk-backend-runtime@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
             --min-instances=0
             --max-instances=2
             --memory=512Mi
